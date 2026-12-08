@@ -97,7 +97,10 @@ def gather_evidence(
         if not tool_calls:
             break  # natural stop
 
-        messages.append(message)
+        # Echo the assistant turn back without the null fields the OpenAI SDK fills in
+        # (refusal/audio/function_call/annotations): they carry no meaning, and Gemini's
+        # OpenAI-compatible endpoint rejects the request with a 400 when they are present.
+        messages.append({key: value for key, value in message.items() if value is not None})
         for call in tool_calls:
             name = call["function"]["name"]
             try:

@@ -13,6 +13,7 @@ from pydantic import BaseModel
 
 from app import config
 from app.config import ConfigError
+from app.llm import RateLimitError
 from app.retrieval.search import InvalidQueryError
 from app.retrieval.store import StaleIndexError
 from app.triage_service import triage
@@ -40,6 +41,8 @@ def api_triage(request: TriageRequest) -> JSONResponse:
         result = triage(request.log)
     except InvalidQueryError as exc:
         return JSONResponse({"error": str(exc)}, status_code=422)
+    except RateLimitError as exc:
+        return JSONResponse({"error": str(exc)}, status_code=429)
     except StaleIndexError as exc:
         return JSONResponse({"error": str(exc)}, status_code=409)
     except ConfigError as exc:

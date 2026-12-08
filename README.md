@@ -56,8 +56,24 @@ principles: Evaluation-First, Honest Reporting, Grounded Answers Only.
 ```bash
 uv sync
 cp .env.example .env        # Windows: copy .env.example .env
-# fill in OPENAI_API_KEY for dense/hybrid search; bm25 mode needs no key at all
 ```
+
+Chat and embeddings are configured independently, because they currently live on different
+gateways (see Results):
+
+- `EMBED_BASE_URL` / `EMBED_API_KEY` / `EMBED_MODEL` — must serve `bge-m3`, the model the
+  committed index was built with. Changing it means rebuilding `data/index/` and re-running
+  every retrieval experiment.
+- `CHAT_BASE_URL` / `CHAT_API_KEY` / `CHAT_MODEL` — any OpenAI-compatible endpoint whose model
+  supports native tool calling (the agent loop needs it).
+- Both fall back to `OPENAI_BASE_URL` / `OPENAI_API_KEY` when unset, so a single-gateway setup
+  still works with no extra configuration.
+- `bm25` mode needs no key at all.
+
+`DAILY_CHAT_LIMIT` / `DAILY_EMBED_LIMIT` cap how many *uncached* gateway calls this project will
+make per day (counted in `data/usage.json`, git-ignored). A cache hit is free and never counted,
+so re-running the eval harness costs nothing. Exceeding the cap raises rather than quietly
+spending a shared or free-tier key; the API edge maps it to HTTP 429.
 
 ## Build the index
 
@@ -129,6 +145,16 @@ cache (`data/chat_cache/`, git-ignored) mirroring the embedding cache.
 
 ## Results (test split, post-gate, headline configuration)
 
+> **Chat model changed after these numbers were measured.** Every figure below and in
+> `eval/results/` was produced with `gemma-4-E4B-it` on the course LLM gateway. That gateway's
+> chat endpoint now returns `500 Connection error`, so the running system serves chat from
+> Google AI Studio (`gemini-flash-lite-latest`) instead. **Embeddings were deliberately left on
+> the original `bge-m3` gateway, so the committed index is unchanged and every *retrieval* number
+> — recall@3, MRR, the `MIN_SCORE` sweep, the E1/E2 baselines — still describes the system as it
+> runs today.** The *end-to-end* numbers (E4: category accuracy, T-code recall,
+> unverified-claim rate) are the ones tied to the old chat model; they have **not** been re-measured
+> on the new one and should be read as a result for `gemma-4-E4B-it`, not a current claim.
+
 Full tables with deltas against baselines, the dev sweep, per-difficulty slices, the verdict, and
 Limitations: **[`eval/results/results.md`](eval/results/results.md)**. Headline numbers as last
 measured:
@@ -147,7 +173,7 @@ what correctly refuses out-of-scope queries (verified against a HANA log-volume 
 earlier, unvalidated 0.40 default let through); it costs a 0.154 false-refusal rate on in-scope
 hard cases with no exact error code, reported rather than hidden.
 
-### End-to-end (Feature 2, test split, n=30)
+### End-to-end (Feature 2, test split, n=30, chat model `gemma-4-E4B-it`)
 
 | config | category_accuracy | tcode_recall | unverified_claim_rate | valid_output_rate |
 |---|---|---|---|---|
@@ -161,6 +187,15 @@ both. The agent does win on `unverified_claim_rate` (0.467 vs 0.767 for both bas
 measurably more cautious about what it asserts, even though it is less often right overall. This is
 a genuine finding about this small course-gateway model's tool-use reliability, not a defect in the
 verification layer — see `eval/results/results.md` § Limitations.
+
+Tracing the six cases the agent lost and `E-ClassicRAG` won confirms the mechanism: in all six the
+agent returned `out_of_scope`, because the query *it wrote itself* retrieved nothing, while the
+normalized-log query the code builds retrieved the right runbook at rank 1. On `t03` the agent
+searched `"out-of-memory message"` and scored 0.509 against the 0.60 floor; the full log scores
+above it. The bottleneck is query formulation, not the retriever — and arguably a design mistake of
+mine for letting the model invent a query from scratch instead of seeding it with the one the code
+already builds. **Re-running E4 on the new chat model is the obvious next experiment** and has not
+been done yet.
 
 ## Search latency (SC-013)
 

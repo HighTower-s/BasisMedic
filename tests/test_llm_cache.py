@@ -40,7 +40,7 @@ def isolated_cache(tmp_path, monkeypatch):
 
 def test_embed_preserves_input_order(monkeypatch):
     fake = _FakeClient(vector_for=lambda text: [float(ord(text[0]))] * 1024)
-    monkeypatch.setattr(llm_module, "_client", lambda: fake)
+    monkeypatch.setattr(llm_module, "_embed_client", lambda: fake)
 
     vectors, hits, misses = embed_with_cache_stats(["b text", "a text"], model="bge-m3")
 
@@ -52,7 +52,7 @@ def test_embed_preserves_input_order(monkeypatch):
 
 def test_embed_asserts_vector_dimension(monkeypatch):
     fake = _FakeClient(vector_for=lambda text: [0.1] * 7)
-    monkeypatch.setattr(llm_module, "_client", lambda: fake)
+    monkeypatch.setattr(llm_module, "_embed_client", lambda: fake)
 
     with pytest.raises(UpstreamError):
         embed_with_cache_stats(["one text here"], model="bge-m3")
@@ -60,7 +60,7 @@ def test_embed_asserts_vector_dimension(monkeypatch):
 
 def test_embed_batches_all_texts_in_one_call(monkeypatch):
     fake = _FakeClient()
-    monkeypatch.setattr(llm_module, "_client", lambda: fake)
+    monkeypatch.setattr(llm_module, "_embed_client", lambda: fake)
 
     embed_with_cache_stats(["text one", "text two", "text three"], model="bge-m3")
 
@@ -70,7 +70,7 @@ def test_embed_batches_all_texts_in_one_call(monkeypatch):
 
 def test_second_call_is_served_entirely_from_cache(monkeypatch):
     fake = _FakeClient()
-    monkeypatch.setattr(llm_module, "_client", lambda: fake)
+    monkeypatch.setattr(llm_module, "_embed_client", lambda: fake)
 
     embed_with_cache_stats(["repeat this text"], model="bge-m3")
     assert len(fake.calls) == 1
@@ -83,7 +83,7 @@ def test_second_call_is_served_entirely_from_cache(monkeypatch):
 
 def test_gateway_failure_surfaces_as_upstream_error(monkeypatch):
     fake = _FakeClient(fail=True)
-    monkeypatch.setattr(llm_module, "_client", lambda: fake)
+    monkeypatch.setattr(llm_module, "_embed_client", lambda: fake)
 
     with pytest.raises(UpstreamError):
         embed_with_cache_stats(["some text"], model="bge-m3")

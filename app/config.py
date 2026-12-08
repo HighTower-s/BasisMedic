@@ -9,6 +9,7 @@ TCODES_PATH = ROOT / "data" / "tcodes.json"
 INDEX_DIR = ROOT / "data" / "index"
 CACHE_DIR = ROOT / "data" / "cache"
 CHAT_CACHE_DIR = ROOT / "data" / "chat_cache"
+USAGE_PATH = ROOT / "data" / "usage.json"
 
 
 class ConfigError(Exception):
@@ -58,12 +59,39 @@ def api_key() -> str:
     return _str("OPENAI_API_KEY")
 
 
+# Chat and embeddings may live behind different gateways (the course proxy serves bge-m3
+# but its chat model is unreliable). Each falls back to OPENAI_* when unset, so an
+# existing single-gateway .env keeps working unchanged.
+def chat_base_url() -> str:
+    return os.environ.get("CHAT_BASE_URL") or base_url()
+
+
+def chat_api_key() -> str:
+    return os.environ.get("CHAT_API_KEY") or api_key()
+
+
+def embed_base_url() -> str:
+    return os.environ.get("EMBED_BASE_URL") or base_url()
+
+
+def embed_api_key() -> str:
+    return os.environ.get("EMBED_API_KEY") or api_key()
+
+
 def embed_model() -> str:
     return _str("EMBED_MODEL", "bge-m3")
 
 
 def chat_model() -> str:
     return _str("CHAT_MODEL", "gemma-4-E4B-it")
+
+
+def daily_chat_limit() -> int:
+    return _int("DAILY_CHAT_LIMIT", 200)
+
+
+def daily_embed_limit() -> int:
+    return _int("DAILY_EMBED_LIMIT", 500)
 
 
 def max_steps() -> int:

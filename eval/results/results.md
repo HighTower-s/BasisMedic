@@ -6,6 +6,11 @@
 - generated: 2026-11-07T19:13:16Z
 - splits: dev (10 cases, tuning only), test (30 cases, reporting only)
 - all case logs are synthetic
+- chat model at measurement time: `gemma-4-E4B-it` (course gateway). That endpoint now returns
+  `500 Connection error`, and the running system serves chat from `gemini-flash-lite-latest`
+  instead. Embeddings stayed on the original `bge-m3` gateway, so every retrieval number here
+  (E1, E2, E3, headline) still describes the system as it runs today; the E4 end-to-end numbers
+  are specific to `gemma-4-E4B-it` and have not yet been re-measured.
 
 
 ### E1 — Chunking strategy (pre-gate, mode=dense, k=3)

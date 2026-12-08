@@ -5,6 +5,7 @@ chat completions (Feature 2), cached the same way (specs/002-triage-agent/resear
 
 import hashlib
 import json
+from datetime import date
 from pathlib import Path
 
 from openai import OpenAI
@@ -16,6 +17,39 @@ EMBED_DIM = 1024
 
 class UpstreamError(Exception):
     """The gateway failed, timed out, or returned something that cannot be trusted."""
+
+
+class RateLimitError(Exception):
+    """This process has spent its daily budget of gateway calls."""
+
+
+def _reserve(kind: str, count: int, limit: int) -> None:
+    """Charge `count` uncached gateway calls against today's budget, or refuse. Called
+    only after a cache miss, so a cached answer is always free and never counted.
+
+    shortcut: read-modify-write without a lock, so two concurrent API requests can lose
+    an update and undercount; upgrade to a lock or a real store if this ever fronts more
+    than one user at a time."""
+    today = date.today().isoformat()
+    usage: dict = {}
+    if config.USAGE_PATH.exists():
+        try:
+            usage = json.loads(config.USAGE_PATH.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            usage = {}
+    if usage.get("date") != today:
+        usage = {"date": today}
+
+    used = usage.get(kind, 0)
+    if used + count > limit:
+        raise RateLimitError(
+            f"daily {kind} budget spent ({used}/{limit} calls today); "
+            f"raise DAILY_{kind.upper()}_LIMIT or wait until tomorrow"
+        )
+
+    usage[kind] = used + count
+    config.USAGE_PATH.parent.mkdir(parents=True, exist_ok=True)
+    config.USAGE_PATH.write_text(json.dumps(usage), encoding="utf-8")
 
 
 def _cache_path(model: str, text: str) -> Path:
@@ -40,8 +74,12 @@ def _cache_put(model: str, text: str, vector: list[float]) -> None:
     path.write_text(json.dumps({"model": model, "dim": len(vector), "vector": vector}), encoding="utf-8")
 
 
-def _client() -> OpenAI:
-    return OpenAI(base_url=config.base_url(), api_key=config.api_key())
+def _chat_client() -> OpenAI:
+    return OpenAI(base_url=config.chat_base_url(), api_key=config.chat_api_key())
+
+
+def _embed_client() -> OpenAI:
+    return OpenAI(base_url=config.embed_base_url(), api_key=config.embed_api_key())
 
 
 def embed(texts: list[str], model: str | None = None) -> list[list[float]]:
@@ -68,8 +106,9 @@ def embed_with_cache_stats(
     misses = len(to_fetch)
 
     if to_fetch:
+        _reserve("embed", len(to_fetch), config.daily_embed_limit())
         try:
-            client = _client()
+            client = _embed_client()
             response = client.embeddings.create(model=model, input=[t for _, t in to_fetch])
         except Exception as exc:
             raise UpstreamError(f"embedding call to {model!r} failed: {exc}") from exc
@@ -146,8 +185,9 @@ def chat(
     if cached is not None:
         return cached
 
+    _reserve("chat", 1, config.daily_chat_limit())
     try:
-        client = _client()
+        client = _chat_client()
         kwargs: dict = {"model": model, "messages": messages, "temperature": temperature}
         if tools:
             kwargs["tools"] = tools

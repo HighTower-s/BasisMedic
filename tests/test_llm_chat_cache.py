@@ -47,7 +47,7 @@ def chat_cache_dir(tmp_path, monkeypatch):
 def test_cache_miss_calls_client_and_writes_cache(chat_cache_dir, monkeypatch):
     calls = []
     client = _FakeClient(_FakeCompletions(calls))
-    monkeypatch.setattr(llm_module, "_client", lambda: client)
+    monkeypatch.setattr(llm_module, "_chat_client", lambda: client)
 
     result = chat([{"role": "user", "content": "hi"}], model="test-model")
 
@@ -59,7 +59,7 @@ def test_cache_miss_calls_client_and_writes_cache(chat_cache_dir, monkeypatch):
 def test_identical_call_is_served_from_cache(chat_cache_dir, monkeypatch):
     calls = []
     client = _FakeClient(_FakeCompletions(calls))
-    monkeypatch.setattr(llm_module, "_client", lambda: client)
+    monkeypatch.setattr(llm_module, "_chat_client", lambda: client)
 
     messages = [{"role": "user", "content": "hi"}]
     chat(messages, model="test-model")
@@ -71,7 +71,7 @@ def test_identical_call_is_served_from_cache(chat_cache_dir, monkeypatch):
 def test_different_tools_is_a_cache_miss(chat_cache_dir, monkeypatch):
     calls = []
     client = _FakeClient(_FakeCompletions(calls))
-    monkeypatch.setattr(llm_module, "_client", lambda: client)
+    monkeypatch.setattr(llm_module, "_chat_client", lambda: client)
 
     messages = [{"role": "user", "content": "hi"}]
     chat(messages, model="test-model", tools=None)
@@ -83,7 +83,7 @@ def test_different_tools_is_a_cache_miss(chat_cache_dir, monkeypatch):
 def test_different_temperature_is_a_cache_miss(chat_cache_dir, monkeypatch):
     calls = []
     client = _FakeClient(_FakeCompletions(calls))
-    monkeypatch.setattr(llm_module, "_client", lambda: client)
+    monkeypatch.setattr(llm_module, "_chat_client", lambda: client)
 
     messages = [{"role": "user", "content": "hi"}]
     chat(messages, model="test-model", temperature=0)
@@ -95,7 +95,7 @@ def test_different_temperature_is_a_cache_miss(chat_cache_dir, monkeypatch):
 def test_gateway_error_raises_upstream_error(chat_cache_dir, monkeypatch):
     calls = []
     client = _FakeClient(_FakeCompletions(calls, raise_exc=RuntimeError("boom")))
-    monkeypatch.setattr(llm_module, "_client", lambda: client)
+    monkeypatch.setattr(llm_module, "_chat_client", lambda: client)
 
     with pytest.raises(UpstreamError):
         chat([{"role": "user", "content": "hi"}], model="test-model")

@@ -59,6 +59,17 @@ def write_runbook(directory, doc_id, category, symptom_text, tcodes=("ST22", "ST
     return path
 
 
+@pytest.fixture(autouse=True)
+def isolated_usage_counter(tmp_path, monkeypatch):
+    """Keep the daily gateway budget out of the repo's data/usage.json: a test run must
+    never spend real quota, and a real day's usage must never fail a test."""
+    from app import config
+
+    # In its own subdirectory: tests that use tmp_path itself as a cache dir count the
+    # *.json files in it.
+    monkeypatch.setattr(config, "USAGE_PATH", tmp_path / "_usage" / "usage.json")
+
+
 @pytest.fixture
 def tcodes_file(tmp_path):
     path = tmp_path / "tcodes.json"
