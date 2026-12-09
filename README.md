@@ -19,6 +19,24 @@
 
 ---
 
+> [!IMPORTANT]
+> **Course project — and the chat model behind it has changed.**
+> BasisMedic was built solo for *Building Large Language Model Powered Applications* at KMITL.
+> Chat originally ran on `gemma-4-E4B-it` through the course LLM proxy. That course has ended and
+> its API key no longer works, so chat now runs on `gemini-flash-lite-latest` (Google AI Studio).
+> **Embeddings were deliberately left on the original `bge-m3` gateway, so the committed index and
+> every retrieval number are unchanged.** The end-to-end numbers were re-measured on the new model,
+> and both versions are kept side by side in [Results](#results-test-split-post-gate-headline-configuration).
+
+> [!NOTE]
+> **Latest update — n8n automation workflow.**
+> An n8n workflow now picks up incoming incident emails, sends each log to the triage API, replies
+> with the verified report, and routes out-of-scope cases to a Google Sheet for human review instead
+> of answering them. Running 11 real emails through it exposed a false-refusal bug: the agent's
+> self-written query scored dense 0.570 against the 0.60 relevance floor, while the full log scores
+> 0.714. Two lines fixed it, and end-to-end category accuracy went from 0.567 to 0.767 — the trace
+> is in [What changed between v1 and v2](#what-changed-between-v1-and-v2).
+
 https://github.com/user-attachments/assets/91bcb398-a18b-4eb0-ad60-700fec455f99
 
 <br>
