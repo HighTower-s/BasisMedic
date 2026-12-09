@@ -26,7 +26,14 @@ def search_runbook(
         return f"error: {exc}", []
 
     if not hits:
-        return "NO_RELEVANT_RUNBOOK", []
+        # A self-written query is often a narrow fragment that scores just under the floor
+        # while the whole log clears it, so point the model at the log before it gives up.
+        return (
+            "NO_RELEVANT_RUNBOOK for this query. If you have not already searched with the "
+            "full text inside <log>...</log> verbatim, do that now before concluding the "
+            "incident is not covered.",
+            [],
+        )
 
     lines = [f"[{h.rank}] ({h.chunk_id}) {h.text[:300]}" for h in hits]
     return "\n".join(lines), hits

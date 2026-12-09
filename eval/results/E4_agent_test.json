@@ -6,45 +6,45 @@
     "baseline": "agent",
     "max_steps": 5,
     "repair_attempts": 2,
-    "chat_model": "gemma-4-E4B-it",
+    "chat_model": "gemini-flash-lite-latest",
     "corpus_sha": "49b07d941e2b3e4b76a3fa0c7c94a434e6e5d5709952d25cb914acdf65252018",
     "git_commit": "f06f1e5"
   },
   "aggregate": {
     "n_cases": 30,
-    "category_accuracy": 0.5666666666666667,
-    "tcode_recall": 0.36538461538461536,
-    "unverified_claim_rate": 0.4666666666666667,
-    "valid_output_rate": 0.9666666666666667,
+    "category_accuracy": 0.7666666666666667,
+    "tcode_recall": 0.4423076923076923,
+    "unverified_claim_rate": 0.03333333333333333,
+    "valid_output_rate": 1.0,
     "by_difficulty": {
       "easy": {
-        "category_accuracy": 0.5,
-        "tcode_recall": 0.5,
-        "unverified_claim_rate": 0.5,
-        "valid_output_rate": 0.875
+        "category_accuracy": 0.875,
+        "tcode_recall": 0.25,
+        "unverified_claim_rate": 0.0,
+        "valid_output_rate": 1.0
       },
       "medium": {
-        "category_accuracy": 0.625,
-        "tcode_recall": 0.375,
-        "unverified_claim_rate": 0.625,
+        "category_accuracy": 0.875,
+        "tcode_recall": 0.8125,
+        "unverified_claim_rate": 0.0,
         "valid_output_rate": 1.0
       },
       "hard": {
-        "category_accuracy": 0.4,
-        "tcode_recall": 0.25,
-        "unverified_claim_rate": 0.5,
+        "category_accuracy": 0.5,
+        "tcode_recall": 0.3,
+        "unverified_claim_rate": 0.1,
         "valid_output_rate": 1.0
       },
       "thai": {
         "category_accuracy": 0.6666666666666666,
         "tcode_recall": 0.3333333333333333,
-        "unverified_claim_rate": 0.6666666666666666,
+        "unverified_claim_rate": 0.3333333333333333,
         "valid_output_rate": 1.0
       },
       "mixed": {
-        "category_accuracy": 0.5,
-        "tcode_recall": 0.5,
-        "unverified_claim_rate": 1.0,
+        "category_accuracy": 1.0,
+        "tcode_recall": 0.75,
+        "unverified_claim_rate": 0.0,
         "valid_output_rate": 1.0
       },
       "oos": {
@@ -67,28 +67,27 @@
       ],
       "produced": {
         "category": "memory_dump",
-        "summary": "ABAP program ZFI_MONTHLY_REPORT terminated with runtime error TSV_TNEW_PAGE_ALLOC_FAILED due to insufficient storage space for extending an internal table, common in large reports or mass data loads.",
+        "summary": "ABAP program ZFI_MONTHLY_REPORT terminated with runtime error TSV_TNEW_PAGE_ALLOC_FAILED due to insufficient memory for extending an internal table.",
         "tcodes": [
-          "SM37",
-          "ST22"
+          "SM37"
         ],
         "unverified_tcodes": [],
         "steps": [
           {
-            "action": "Investigate the background job execution and log for TSV_TNEW_PAGE_ALLOC_FAILED.",
+            "action": "Check background job status in SM37",
             "tcode": "SM37"
           }
         ],
-        "escalate_to": "developer",
+        "escalate_to": "basis",
         "sources": [
           "mem_tsv_tnew_page_alloc#f0"
         ],
         "confidence": "high"
       },
-      "repaired": false,
+      "repaired": true,
       "fell_back": false,
       "category_correct": true,
-      "tcode_recall": 0.5,
+      "tcode_recall": 0.0,
       "unverified_claim": false
     },
     {
@@ -102,27 +101,30 @@
       ],
       "produced": {
         "category": "memory_dump",
-        "summary": "Multiple short dumps (SYSTEM_NO_ROLL, MEMORY_NO_MORE_PAGING) occurred across different users within a short timeframe, indicating an instance-wide memory shortage or excessive memory consumption.",
+        "summary": "Instance-wide memory shortage causing SYSTEM_NO_ROLL and MEMORY_NO_MORE_PAGING dumps across multiple dialog users simultaneously.",
         "tcodes": [
           "ST22",
-          "SM21"
+          "SM37",
+          "SM50"
         ],
         "unverified_tcodes": [],
         "steps": [
           {
-            "action": "Open the dump and read 'Error analysis' and 'Information on where terminated'.",
+            "action": "Check short dumps in ST22",
             "tcode": "ST22"
           }
         ],
         "escalate_to": "basis",
-        "sources": [],
+        "sources": [
+          "mem_system_no_roll#f0"
+        ],
         "confidence": "high"
       },
-      "repaired": false,
+      "repaired": true,
       "fell_back": false,
       "category_correct": true,
-      "tcode_recall": 0.0,
-      "unverified_claim": true
+      "tcode_recall": 0.5,
+      "unverified_claim": false
     },
     {
       "case_id": "t03",
@@ -165,26 +167,26 @@
       ],
       "produced": {
         "category": "timeout",
-        "summary": "A TIME_OUT short dump occurred during the execution of report ZSD_SALES_ANALYSIS, indicating the process exceeded the allowed runtime limit.",
-        "tcodes": [
-          "ST22"
-        ],
+        "summary": "Runtime error TIME_OUT (Time limit exceeded) occurred in program ZSD_SALES_ANALYSIS for user JSOMCHAI after running for roughly ten minutes, controlled by rdisp/max_wprun_time.",
+        "tcodes": [],
         "unverified_tcodes": [],
         "steps": [
           {
-            "action": "Check the profile parameter rdisp/max_wprun_time to adjust the maximum runtime for dialog work processes.",
-            "tcode": "RZ10"
+            "action": "Check transaction ST22 for details on the TIME_OUT short dump",
+            "tcode": null
           }
         ],
-        "escalate_to": "basis",
-        "sources": [],
+        "escalate_to": "developer",
+        "sources": [
+          "timeout_dialog#f0"
+        ],
         "confidence": "high"
       },
-      "repaired": false,
+      "repaired": true,
       "fell_back": false,
       "category_correct": true,
-      "tcode_recall": 0.5,
-      "unverified_claim": true
+      "tcode_recall": 0.0,
+      "unverified_claim": false
     },
     {
       "case_id": "t05",
@@ -196,24 +198,49 @@
         "SM66"
       ],
       "produced": {
-        "category": "out_of_scope",
-        "summary": "nothing in the corpus cleared the relevance floor for this log",
-        "tcodes": [],
+        "category": "timeout",
+        "summary": "System is slow/unresponsive with dialog work processes stuck in Running status performing sequential reads on table VBAP without producing dumps, indicating a long-running unindexed table scan.",
+        "tcodes": [
+          "SM50",
+          "ST22",
+          "SM66",
+          "ST05",
+          "SM21"
+        ],
         "unverified_tcodes": [],
         "steps": [
           {
-            "action": "Not covered by the runbooks; investigate manually or escalate.",
-            "tcode": null
+            "action": "Read the system log for related messages",
+            "tcode": "SM21"
+          },
+          {
+            "action": "Check current action and table being read if run is in progress",
+            "tcode": "SM50"
+          },
+          {
+            "action": "Check the same across instances when several users run the same report",
+            "tcode": "SM66"
+          },
+          {
+            "action": "Read the dump for the program, the include and the line where it was terminated",
+            "tcode": "ST22"
+          },
+          {
+            "action": "Perform trace",
+            "tcode": "ST05"
           }
         ],
-        "escalate_to": null,
-        "sources": [],
-        "confidence": "low"
+        "escalate_to": "basis",
+        "sources": [
+          "timeout_long_running_wp#f0",
+          "timeout_dialog#f1"
+        ],
+        "confidence": "high"
       },
       "repaired": false,
       "fell_back": false,
-      "category_correct": false,
-      "tcode_recall": 0.0,
+      "category_correct": true,
+      "tcode_recall": 1.0,
       "unverified_claim": false
     },
     {
@@ -227,26 +254,28 @@
       ],
       "produced": {
         "category": "timeout",
-        "summary": "System is very slow and users cannot log in. SM50 shows many work processes stuck in 'Running' status with no free processes, suggesting heavy work is holding processes.",
+        "summary": "\u0e23\u0e30\u0e1a\u0e1a\u0e0a\u0e49\u0e32\u0e21\u0e32\u0e01 \u0e40\u0e23\u0e34\u0e48\u0e21\u0e4d\u0e25\u0e2d\u0e01\u0e2d\u0e34\u0e19\u0e44\u0e21\u0e48\u0e44\u0e14\u0e49 \u0e41\u0e25\u0e30\u0e40\u0e21\u0e37\u0e48\u0e2d\u0e42\u0e1e\u0e24\u0e25\u0e4c SM50 \u0e1e\u0e1a dialog work processes \u0e01\u0e33\u0e25\u0e31\u0e07\u0e17\u0e33\u0e07\u0e32\u0e19\u0e04\u0e33\u0e2a\u0e31\u0e48\u0e07\u0e04\u0e49\u0e32\u0e07\u0e2d\u0e22\u0e39\u0e48\u0e40\u0e1b\u0e47\u0e19\u0e08\u0e33\u0e19\u0e27\u0e19\u0e21\u0e32\u0e01 \u0e44\u0e21\u0e21\u0e35 process \u0e27\u0e48\u0e32\u0e07",
         "tcodes": [
           "SM50"
         ],
         "unverified_tcodes": [],
         "steps": [
           {
-            "action": "Check SM50 for long-running dialog work processes and identify the cause of the heavy load.",
+            "action": "Check dialog work processes status and identify long-running tasks",
             "tcode": "SM50"
           }
         ],
         "escalate_to": "basis",
-        "sources": [],
+        "sources": [
+          "timeout_long_running_wp#f0"
+        ],
         "confidence": "high"
       },
       "repaired": false,
       "fell_back": false,
       "category_correct": true,
       "tcode_recall": 0.5,
-      "unverified_claim": true
+      "unverified_claim": false
     },
     {
       "case_id": "t07",
@@ -258,35 +287,30 @@
         "SU01"
       ],
       "produced": {
-        "category": "lock_issue",
-        "summary": "A background job failed because the user SD_BATCH is locked, preventing the job from completing.",
-        "tcodes": [],
-        "unverified_tcodes": [
-          "ZSD_BILLING_DAILY"
+        "category": "job_failure",
+        "summary": "Job ZSD_BILLING_DAILY failed because the step user SD_BATCH is locked, causing a system exception ERROR_MESSAGE and job cancellation.",
+        "tcodes": [
+          "SM37"
         ],
+        "unverified_tcodes": [],
         "steps": [
           {
-            "action": "Job started",
-            "tcode": null
-          },
-          {
-            "action": "User SD_BATCH is locked. Please notify the person responsible",
-            "tcode": null
-          },
-          {
-            "action": "Job cancelled after system exception ERROR_MESSAGE",
-            "tcode": null
+            "action": "Read the job log in SM37 to identify the root cause",
+            "tcode": "SM37"
           }
         ],
-        "escalate_to": "basis",
-        "sources": [],
+        "escalate_to": "security",
+        "sources": [
+          "job_cancelled#f0",
+          "user_locked#f0"
+        ],
         "confidence": "high"
       },
       "repaired": false,
       "fell_back": false,
-      "category_correct": false,
-      "tcode_recall": 0.0,
-      "unverified_claim": true
+      "category_correct": true,
+      "tcode_recall": 0.5,
+      "unverified_claim": false
     },
     {
       "case_id": "t08",
@@ -298,52 +322,31 @@
         "SM50"
       ],
       "produced": {
-        "category": "job_failure",
-        "summary": "Job ZPP_PRODUCTION_PLAN is stuck in Ready status because all background work processes are occupied, preventing the job from starting.",
+        "category": "timeout",
+        "summary": "Job ZPP_PRODUCTION_PLAN is stuck in Ready status because zero free background work processes are available.",
         "tcodes": [
           "SM37",
-          "SM50",
-          "SM66",
-          "SM51",
-          "RZ04",
-          "SM62"
+          "SM50"
         ],
         "unverified_tcodes": [],
         "steps": [
           {
-            "action": "Open the job's start condition and target server, and note which status it is in.",
-            "tcode": "SM37"
-          },
-          {
-            "action": "Check if background work processes on this instance are all occupied.",
+            "action": "Check work processes",
             "tcode": "SM50"
-          },
-          {
-            "action": "Check if background work processes across all instances are all occupied.",
-            "tcode": "SM66"
-          },
-          {
-            "action": "Check if the target server named in the job is still registered and alive.",
-            "tcode": "SM51"
-          },
-          {
-            "action": "Check the maximum number of background processes allowed by the current operation mode.",
-            "tcode": "RZ04"
-          },
-          {
-            "action": "Check for event-driven job status.",
-            "tcode": "SM62"
           }
         ],
         "escalate_to": "basis",
-        "sources": [],
+        "sources": [
+          "job_stuck_ready_released#f0",
+          "timeout_long_running_wp#f0"
+        ],
         "confidence": "high"
       },
       "repaired": false,
       "fell_back": false,
-      "category_correct": true,
+      "category_correct": false,
       "tcode_recall": 1.0,
-      "unverified_claim": true
+      "unverified_claim": false
     },
     {
       "case_id": "t09",
@@ -356,26 +359,28 @@
       ],
       "produced": {
         "category": "job_failure",
-        "summary": "A scheduled overnight stock report job has not started despite the time passing, and it is currently showing as waiting in the job overview without any failure logs.",
+        "summary": "The overnight stock report job has not run, is sitting in the job overview waiting with no failure, and has not started even though the start time has passed.",
         "tcodes": [
           "SM37"
         ],
         "unverified_tcodes": [],
         "steps": [
           {
-            "action": "Check job status and scheduler availability",
+            "action": "Check job status in SM37",
             "tcode": "SM37"
           }
         ],
         "escalate_to": "basis",
-        "sources": [],
+        "sources": [
+          "job_stuck_ready_released#f0"
+        ],
         "confidence": "high"
       },
-      "repaired": false,
+      "repaired": true,
       "fell_back": false,
       "category_correct": true,
       "tcode_recall": 0.5,
-      "unverified_claim": true
+      "unverified_claim": false
     },
     {
       "case_id": "t10",
@@ -418,26 +423,47 @@
       ],
       "produced": {
         "category": "lock_issue",
-        "summary": "Multiple users are unable to save documents due to a lock table overflow in the enqueue server, indicated by SM21 entries.",
+        "summary": "Lock table overflow occurred at 11:00 causing request rejections and preventing users from saving documents.",
         "tcodes": [
-          "SM21"
+          "SM12",
+          "SM21",
+          "RZ11",
+          "SM50"
         ],
         "unverified_tcodes": [],
         "steps": [
           {
-            "action": "Check SM21 for lock table overflow entries",
+            "action": "use Extras then Statistics to see peak fill and whether an overflow was recorded",
+            "tcode": "SM12"
+          },
+          {
+            "action": "list current entries and sort by owner to find who holds thousands of them",
+            "tcode": "SM12"
+          },
+          {
+            "action": "confirm the overflow messages and their exact timing",
             "tcode": "SM21"
+          },
+          {
+            "action": "read the current value of enque/table_size",
+            "tcode": "RZ11"
+          },
+          {
+            "action": "identify the work process and program responsible",
+            "tcode": "SM50"
           }
         ],
         "escalate_to": "basis",
-        "sources": [],
+        "sources": [
+          "lock_table_overflow#f1"
+        ],
         "confidence": "high"
       },
       "repaired": false,
       "fell_back": false,
       "category_correct": true,
-      "tcode_recall": 0.0,
-      "unverified_claim": true
+      "tcode_recall": 1.0,
+      "unverified_claim": false
     },
     {
       "case_id": "t12",
@@ -450,26 +476,28 @@
       ],
       "produced": {
         "category": "lock_issue",
-        "summary": "A sales order document is locked by a user who left the company last week, preventing any edits.",
+        "summary": "\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\u0e16\u0e39\u0e01\u0e25\u0e47\u0e2d\u0e01\u0e42\u0e14\u0e22\u0e1e\u0e31\u0e19\u0e01\u0e32\u0e23\u0e17\u0e35\u0e48\u0e2d\u0e2d\u0e01\u0e44\u0e1b\u0e41\u0e25\u0e49\u0e27 \u0e41\u0e25\u0e30\u0e22\u0e31\u0e07\u0e01\u0e2f\u0e25\u0e48\u0e2d\u0e01\u0e2d\u0e22\u0e39\u0e48\u0e19\u0e32\u0e19\u0e40\u0e01\u0e34\u0e19\u0e27\u0e31\u0e19 \u0e42\u0e14\u0e22\u0e2d\u0e32\u0e08\u0e1e\u0e1a\u0e40\u0e1e\u0e21\u0e34\u0e48\u0e21\u0e40\u0e15\u0e34\u0e21\u0e43\u0e19 SM12",
         "tcodes": [
           "SM12"
         ],
         "unverified_tcodes": [],
         "steps": [
           {
-            "action": "Check lock entries in SM12 for the document.",
+            "action": "Check and remove old lock entries using SM12",
             "tcode": "SM12"
           }
         ],
-        "escalate_to": "developer",
-        "sources": [],
+        "escalate_to": "basis",
+        "sources": [
+          "lock_old_entries#f0"
+        ],
         "confidence": "high"
       },
       "repaired": false,
       "fell_back": false,
       "category_correct": true,
       "tcode_recall": 0.5,
-      "unverified_claim": true
+      "unverified_claim": false
     },
     {
       "case_id": "t13",
@@ -482,37 +510,27 @@
       ],
       "produced": {
         "category": "update_error",
-        "summary": "Best match from the corpus (repair exhausted): Update was terminated - SM13 entries with status ERR",
+        "summary": "User received 'Update was terminated' express message and SM13 shows an update request with status ERR.",
         "tcodes": [
-          "SM13",
-          "ST22",
-          "SM21"
+          "SM13"
         ],
         "unverified_tcodes": [],
         "steps": [
           {
-            "action": "SM13 - open the failed entry: status, user, time, and the function module that failed.",
+            "action": "Check update requests in SM13 with status ERR",
             "tcode": "SM13"
-          },
-          {
-            "action": "ST22 - find the dump from the same timestamp, which carries the real technical reason.",
-            "tcode": "ST22"
-          },
-          {
-            "action": "SM21 - the system log, which shows database-level problems around the same time.",
-            "tcode": "SM21"
           }
         ],
-        "escalate_to": "developer",
+        "escalate_to": null,
         "sources": [
           "update_terminated#f0"
         ],
-        "confidence": "low"
+        "confidence": "high"
       },
       "repaired": true,
-      "fell_back": true,
+      "fell_back": false,
       "category_correct": true,
-      "tcode_recall": 1.0,
+      "tcode_recall": 0.5,
       "unverified_claim": false
     },
     {
@@ -525,24 +543,51 @@
         "DB02"
       ],
       "produced": {
-        "category": "out_of_scope",
-        "summary": "nothing in the corpus cleared the relevance floor for this log",
-        "tcodes": [],
+        "category": "update_error",
+        "summary": "The system update was automatically deactivated due to repeated database errors during update processing, preventing users from saving transactions globally.",
+        "tcodes": [
+          "SM14",
+          "SM21",
+          "SM13",
+          "ST22",
+          "SM04",
+          "SM12"
+        ],
         "unverified_tcodes": [],
         "steps": [
           {
-            "action": "Not covered by the runbooks; investigate manually or escalate.",
-            "tcode": null
+            "action": "Check SM14 to see the update system status",
+            "tcode": "SM14"
+          },
+          {
+            "action": "Check SM21 for system log and database-level problems",
+            "tcode": "SM21"
+          },
+          {
+            "action": "Check SM13 to open the failed entry and find the failed function module",
+            "tcode": "SM13"
+          },
+          {
+            "action": "Check ST22 to find the dump from the same timestamp for the technical reason",
+            "tcode": "ST22"
+          },
+          {
+            "action": "Correct the root cause before processing the queue",
+            "tcode": "SM13"
           }
         ],
-        "escalate_to": null,
-        "sources": [],
-        "confidence": "low"
+        "escalate_to": "basis",
+        "sources": [
+          "update_deactivated#f0",
+          "update_terminated#f1",
+          "lock_old_entries#f2"
+        ],
+        "confidence": "high"
       },
       "repaired": false,
       "fell_back": false,
-      "category_correct": false,
-      "tcode_recall": 0.0,
+      "category_correct": true,
+      "tcode_recall": 0.5,
       "unverified_claim": false
     },
     {
@@ -585,23 +630,25 @@
         "SE01"
       ],
       "produced": {
-        "category": "out_of_scope",
-        "summary": "nothing in the corpus cleared the relevance floor for this log",
+        "category": "transport_error",
+        "summary": "Import of request QASK900512 into PRD ended with return code 8 during activation of repository objects due to a syntax error in program ZMM_GOODS_RECEIPT because structure ZMM_S_GR is unknown.",
         "tcodes": [],
         "unverified_tcodes": [],
         "steps": [
           {
-            "action": "Not covered by the runbooks; investigate manually or escalate.",
+            "action": "Check STMS import history and logs for transport request QASK900512",
             "tcode": null
           }
         ],
-        "escalate_to": null,
-        "sources": [],
-        "confidence": "low"
+        "escalate_to": "developer",
+        "sources": [
+          "transport_rc8#f0"
+        ],
+        "confidence": "high"
       },
-      "repaired": false,
+      "repaired": true,
       "fell_back": false,
-      "category_correct": false,
+      "category_correct": true,
       "tcode_recall": 0.0,
       "unverified_claim": false
     },
@@ -616,31 +663,38 @@
       ],
       "produced": {
         "category": "transport_error",
-        "summary": "STMS import request QASK900520 is stuck in 'Running' status for 3 hours with no progress, and the import job RDDIMPDP is not scheduled in client 000.",
+        "summary": "STMS import request QASK900520 stuck running because RDDIMPDP is not scheduled in client 000.",
         "tcodes": [
           "STMS",
-          "SM37"
+          "SM37",
+          "SM21"
         ],
         "unverified_tcodes": [],
         "steps": [
           {
-            "action": "Open the import monitor and read the tp system log and action log for the request.",
+            "action": "open the import monitor and read the tp system log and action log for the request",
             "tcode": "STMS"
           },
           {
-            "action": "Check whether RDDIMPDP is scheduled and running in the target client and in client 000.",
+            "action": "check whether RDDIMPDP is scheduled and running in the target client and in client 000",
             "tcode": "SM37"
+          },
+          {
+            "action": "look for database or filesystem messages at the same time",
+            "tcode": "SM21"
           }
         ],
         "escalate_to": "basis",
-        "sources": [],
+        "sources": [
+          "transport_rc12_or_stuck#f1"
+        ],
         "confidence": "high"
       },
       "repaired": false,
       "fell_back": false,
       "category_correct": true,
       "tcode_recall": 1.0,
-      "unverified_claim": true
+      "unverified_claim": false
     },
     {
       "case_id": "t18",
@@ -681,27 +735,27 @@
         "SU01"
       ],
       "produced": {
-        "category": "lock_issue",
-        "summary": "User cannot log on because the account is locked after multiple failed password attempts.",
-        "tcodes": [
-          "SU01"
-        ],
+        "category": "user_auth",
+        "summary": "Logon attempt rejected because the user is locked due to too many incorrect password attempts.",
+        "tcodes": [],
         "unverified_tcodes": [],
         "steps": [
           {
-            "action": "Check the RFC user's lock status and validity",
-            "tcode": "SU01"
+            "action": "Unlock the user account",
+            "tcode": null
           }
         ],
         "escalate_to": "basis",
-        "sources": [],
+        "sources": [
+          "user_locked#f0"
+        ],
         "confidence": "high"
       },
-      "repaired": false,
+      "repaired": true,
       "fell_back": false,
-      "category_correct": false,
-      "tcode_recall": 1.0,
-      "unverified_claim": true
+      "category_correct": true,
+      "tcode_recall": 0.0,
+      "unverified_claim": false
     },
     {
       "case_id": "t20",
@@ -713,24 +767,28 @@
         "PFCG"
       ],
       "produced": {
-        "category": "out_of_scope",
-        "summary": "nothing in the corpus cleared the relevance floor for this log",
-        "tcodes": [],
+        "category": "user_auth",
+        "summary": "Authorization check failed for object M_MSEG_WMB, activity 01, plant 1000 during transaction usage.",
+        "tcodes": [
+          "SU53"
+        ],
         "unverified_tcodes": [],
         "steps": [
           {
-            "action": "Not covered by the runbooks; investigate manually or escalate.",
-            "tcode": null
+            "action": "Check SU53 screenshot for authorization check failure details.",
+            "tcode": "SU53"
           }
         ],
-        "escalate_to": null,
-        "sources": [],
-        "confidence": "low"
+        "escalate_to": "security",
+        "sources": [
+          "auth_missing#f0"
+        ],
+        "confidence": "high"
       },
       "repaired": false,
       "fell_back": false,
-      "category_correct": false,
-      "tcode_recall": 0.0,
+      "category_correct": true,
+      "tcode_recall": 0.5,
       "unverified_claim": false
     },
     {
@@ -774,7 +832,7 @@
       ],
       "produced": {
         "category": "rfc_error",
-        "summary": "RFC connection test failed with 'Name or password is incorrect' error, indicating the RFC user MM_RFC_USER was rejected by the target system QAS.",
+        "summary": "RFC connection test for destination QAS_MM_RFC failed because the user name or password is incorrect and user MM_RFC_USER was rejected by the target system QAS.",
         "tcodes": [
           "SM59",
           "SU01",
@@ -783,27 +841,29 @@
         "unverified_tcodes": [],
         "steps": [
           {
-            "action": "Run the connection test first, then the authorization or logon test separately.",
+            "action": "run the connection test first, then the authorization or logon test separately",
             "tcode": "SM59"
           },
           {
-            "action": "Check the RFC user's lock status and validity in the target system.",
+            "action": "check the RFC user's lock status and validity in the target system",
             "tcode": "SU01"
           },
           {
-            "action": "Look at the gateway monitor on the target system.",
+            "action": "look at the gateway monitor for conn on the target",
             "tcode": "SMGW"
           }
         ],
         "escalate_to": "basis",
-        "sources": [],
+        "sources": [
+          "rfc_connection_failed#f1"
+        ],
         "confidence": "high"
       },
       "repaired": false,
       "fell_back": false,
       "category_correct": true,
       "tcode_recall": 1.0,
-      "unverified_claim": true
+      "unverified_claim": false
     },
     {
       "case_id": "t23",
@@ -816,7 +876,7 @@
       ],
       "produced": {
         "category": "rfc_error",
-        "summary": "tRFC entries are in SYSFAIL status for the warehouse system interface since the connection dropped around 2am, and the queue is in STOP status.",
+        "summary": "14 tRFC entries in error status SYSFAIL and one queue in status STOP due to a connection drop.",
         "tcodes": [
           "SM58",
           "SMQ1"
@@ -824,23 +884,21 @@
         "unverified_tcodes": [],
         "steps": [
           {
-            "action": "Check connection status and error details for the interface.",
+            "action": "Check entries with error status",
             "tcode": "SM58"
-          },
-          {
-            "action": "Check queue status.",
-            "tcode": "SMQ1"
           }
         ],
-        "escalate_to": "network",
-        "sources": [],
+        "escalate_to": "basis",
+        "sources": [
+          "rfc_trfc_queue#f0"
+        ],
         "confidence": "high"
       },
-      "repaired": false,
+      "repaired": true,
       "fell_back": false,
       "category_correct": true,
       "tcode_recall": 1.0,
-      "unverified_claim": true
+      "unverified_claim": false
     },
     {
       "case_id": "t24",
@@ -852,25 +910,25 @@
         "SMQ1"
       ],
       "produced": {
-        "category": "out_of_scope",
-        "summary": "nothing in the corpus cleared the relevance floor for this log",
+        "category": "update_error",
+        "summary": "Warehouse system data failed to enter SAP since last night due to a connection issue during the night that did not automatically recover.",
         "tcodes": [],
         "unverified_tcodes": [],
         "steps": [
           {
-            "action": "Not covered by the runbooks; investigate manually or escalate.",
+            "action": "Inform functional teams that postings between the outage and the fix may need checking.",
             "tcode": null
           }
         ],
-        "escalate_to": null,
+        "escalate_to": "dba",
         "sources": [],
-        "confidence": "low"
+        "confidence": "medium"
       },
       "repaired": false,
       "fell_back": false,
       "category_correct": false,
       "tcode_recall": 0.0,
-      "unverified_claim": false
+      "unverified_claim": true
     },
     {
       "case_id": "t25",
@@ -882,35 +940,30 @@
         "SU01"
       ],
       "produced": {
-        "category": "lock_issue",
-        "summary": "A background job failed because the user SD_BATCH is locked, preventing the job from completing.",
-        "tcodes": [],
-        "unverified_tcodes": [
-          "ZSD_BILLING_DAILY"
+        "category": "job_failure",
+        "summary": "Job ZSD_BILLING_DAILY failed because the step user SD_BATCH is locked, causing a system exception ERROR_MESSAGE and job cancellation.",
+        "tcodes": [
+          "SM37"
         ],
+        "unverified_tcodes": [],
         "steps": [
           {
-            "action": "Job started",
-            "tcode": null
-          },
-          {
-            "action": "User SD_BATCH is locked. Please notify the person responsible",
-            "tcode": null
-          },
-          {
-            "action": "Job cancelled after system exception ERROR_MESSAGE",
-            "tcode": null
+            "action": "Read the job log in SM37 to identify the root cause",
+            "tcode": "SM37"
           }
         ],
-        "escalate_to": "basis",
-        "sources": [],
+        "escalate_to": "security",
+        "sources": [
+          "job_cancelled#f0",
+          "user_locked#f0"
+        ],
         "confidence": "high"
       },
       "repaired": false,
       "fell_back": false,
-      "category_correct": false,
-      "tcode_recall": 0.0,
-      "unverified_claim": true
+      "category_correct": true,
+      "tcode_recall": 0.5,
+      "unverified_claim": false
     },
     {
       "case_id": "t26",
@@ -923,7 +976,7 @@
       ],
       "produced": {
         "category": "lock_issue",
-        "summary": "Document save failed with a 'locked by user' error for a long-departed user, occurring concurrently with an 'Update was terminated' message in the user's inbox.",
+        "summary": "Document save failed due to a stale object lock held by a user who left long ago, accompanied by an update termination message.",
         "tcodes": [
           "SM12",
           "SM13"
@@ -931,23 +984,27 @@
         "unverified_tcodes": [],
         "steps": [
           {
-            "action": "Check for old lock entries",
+            "action": "Check SM12 for old lock entries",
             "tcode": "SM12"
           },
           {
-            "action": "Check for update termination errors",
+            "action": "Check SM13 for update requests",
             "tcode": "SM13"
           }
         ],
-        "escalate_to": "basis",
-        "sources": [],
+        "escalate_to": "developer",
+        "sources": [
+          "lock_old_entries#f0",
+          "update_terminated#f0",
+          "lock_old_entries#f2"
+        ],
         "confidence": "high"
       },
       "repaired": false,
       "fell_back": false,
       "category_correct": true,
       "tcode_recall": 1.0,
-      "unverified_claim": true
+      "unverified_claim": false
     },
     {
       "case_id": "t27",

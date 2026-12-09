@@ -145,15 +145,15 @@ cache (`data/chat_cache/`, git-ignored) mirroring the embedding cache.
 
 ## Results (test split, post-gate, headline configuration)
 
-> **Chat model changed after these numbers were measured.** Every figure below and in
-> `eval/results/` was produced with `gemma-4-E4B-it` on the course LLM gateway. That gateway's
-> chat endpoint now returns `500 Connection error`, so the running system serves chat from
-> Google AI Studio (`gemini-flash-lite-latest`) instead. **Embeddings were deliberately left on
-> the original `bge-m3` gateway, so the committed index is unchanged and every *retrieval* number
-> — recall@3, MRR, the `MIN_SCORE` sweep, the E1/E2 baselines — still describes the system as it
-> runs today.** The *end-to-end* numbers (E4: category accuracy, T-code recall,
-> unverified-claim rate) are the ones tied to the old chat model; they have **not** been re-measured
-> on the new one and should be read as a result for `gemma-4-E4B-it`, not a current claim.
+> **The chat model changed mid-project, and the agent was fixed after it.** The original numbers
+> were produced with `gemma-4-E4B-it` on the course LLM gateway; that gateway's chat endpoint now
+> returns `500 Connection error`, so the running system serves chat from Google AI Studio
+> (`gemini-flash-lite-latest`). **Embeddings were deliberately left on the original `bge-m3`
+> gateway, so the committed index is unchanged and every *retrieval* number — recall@3, MRR, the
+> `MIN_SCORE` sweep, the E1/E2 baselines — is unaffected and describes the system as it runs
+> today.** The *end-to-end* E4 numbers were re-measured on the new model; both versions are kept
+> below, and §"What changed between v1 and v2" says plainly what can and cannot be concluded from
+> the difference.
 
 Full tables with deltas against baselines, the dev sweep, per-difficulty slices, the verdict, and
 Limitations: **[`eval/results/results.md`](eval/results/results.md)**. Headline numbers as last
@@ -173,7 +173,10 @@ what correctly refuses out-of-scope queries (verified against a HANA log-volume 
 earlier, unvalidated 0.40 default let through); it costs a 0.154 false-refusal rate on in-scope
 hard cases with no exact error code, reported rather than hidden.
 
-### End-to-end (Feature 2, test split, n=30, chat model `gemma-4-E4B-it`)
+### End-to-end (Feature 2, test split, n=30)
+
+**v1 — chat model `gemma-4-E4B-it`, agent gives up after one failed search**
+(archived verbatim in [`eval/results_gemma-4-E4B-it/`](eval/results_gemma-4-E4B-it/))
 
 | config | category_accuracy | tcode_recall | unverified_claim_rate | valid_output_rate |
 |---|---|---|---|---|
@@ -181,21 +184,49 @@ hard cases with no exact error code, reported rather than hidden.
 | E-ClassicRAG (one search, no loop) | 0.700 | 0.442 | 0.767 | 1.000 |
 | **agent** (full bounded loop) | 0.567 | 0.365 | 0.467 | 0.967 |
 
-**Stated plainly, not reframed**: the full agent does **not** beat either named baseline on
-category accuracy or T-code recall — `E-ClassicRAG`, a single non-agentic search, scores higher on
-both. The agent does win on `unverified_claim_rate` (0.467 vs 0.767 for both baselines): it is
-measurably more cautious about what it asserts, even though it is less often right overall. This is
-a genuine finding about this small course-gateway model's tool-use reliability, not a defect in the
-verification layer — see `eval/results/results.md` § Limitations.
+**v2 — chat model `gemini-flash-lite-latest`, agent retries with the full log before refusing**
+(current, in [`eval/results/results.md`](eval/results/results.md))
 
-Tracing the six cases the agent lost and `E-ClassicRAG` won confirms the mechanism: in all six the
-agent returned `out_of_scope`, because the query *it wrote itself* retrieved nothing, while the
-normalized-log query the code builds retrieved the right runbook at rank 1. On `t03` the agent
-searched `"out-of-memory message"` and scored 0.509 against the 0.60 floor; the full log scores
-above it. The bottleneck is query formulation, not the retriever — and arguably a design mistake of
-mine for letting the model invent a query from scratch instead of seeding it with the one the code
-already builds. **Re-running E4 on the new chat model is the obvious next experiment** and has not
-been done yet.
+| config | category_accuracy | tcode_recall | unverified_claim_rate | valid_output_rate |
+|---|---|---|---|---|
+| E-NoRAG (no retrieval) | 0.800 | 0.115 | 0.033 | 1.000 |
+| E-ClassicRAG (one search, no loop) | 0.733 | 0.462 | 0.033 | 1.000 |
+| **agent** (full bounded loop) | 0.767 | 0.442 | 0.033 | 1.000 |
+
+**Stated plainly, not reframed**: the agent still does not beat every baseline. In v2 it passes
+`E-ClassicRAG` on category accuracy (0.767 vs 0.733) while matching its T-code recall, but
+`E-NoRAG` is higher still at 0.800 — a model that has read a lot of SAP documentation in
+pre-training often names the right category with no retrieval at all. What it cannot do is cite a
+procedure: `E-NoRAG`'s T-code recall is **0.115 against the agent's 0.442**, so its right answers
+are right in the headline and empty underneath. That gap is the case for retrieval here, and it is
+the number the agent is actually optimising.
+
+#### What changed between v1 and v2
+
+**Two variables moved at once — the chat model *and* the agent — so the v1→v2 delta cannot be
+attributed to either alone.** The course gateway died, so re-measuring v1's model was not an
+option. Saying which half caused what would be a guess, and this project does not report guesses as
+results.
+
+One half *is* isolated, by a separate before/after on the same model. Tracing the six test cases
+the v1 agent lost to `E-ClassicRAG` showed one mechanism in all six: the agent returned
+`out_of_scope` because the query *it wrote itself* retrieved nothing, while the normalized-log
+query the code builds retrieved the right runbook at rank 1. On `t03` it searched
+`"out-of-memory message"` → 0.509 against the 0.60 floor.
+
+Running 11 incident emails end-to-end through the deployed system (n8n → API) reproduced it live on
+`gemini-flash-lite-latest`: **4 of 11 were refused as `out_of_scope` although a runbook covered each
+one.** The RFC case is representative — the agent searched `"connection closed (no data)"`
+(dense 0.570, below the floor) when the full log scores 0.714 and puts `rfc_connection_failed` at
+rank 1. The fix is two lines: `search_runbook` now answers a miss by telling the model to retry with
+the full `<log>` verbatim, and the system prompt refuses only after *that* search also misses. Same
+model, same index, same 4 logs re-run: **4/4 correct**, all `confidence: high`, each citing its
+runbook.
+
+The deeper point is unchanged from v1 — letting the model invent a query from scratch, rather than
+seeding it with the one the code already builds, was a design mistake. The retry makes it
+recoverable; it does not make it right. Seeding the first search with the normalized log is the
+next experiment.
 
 ## Search latency (SC-013)
 
@@ -214,10 +245,12 @@ search itself.
 - Single-author bias in both the runbooks and the eval-case labels.
 - The BM25 tokenizer (`[A-Za-z0-9_/]+`) cannot segment Thai text — Thai queries are carried
   entirely by the dense/embedding side.
-- The agent's `sources` citations are frequently empty even when the trace shows it used the
-  retrieved evidence — a model-citation-discipline gap on `gemma-4-E4B-it`, not a verification bug
-  (a *fabricated* citation is reliably caught and dropped; an *omitted* one is not currently
-  flagged as a separate failure mode).
+- An *omitted* citation is still not flagged as a failure mode of its own, only a fabricated one
+  (which is reliably caught and dropped). On `gemma-4-E4B-it` this mattered a great deal — its
+  `unverified_claim_rate` was 0.767 — and on `gemini-flash-lite-latest` it falls to 0.033 across
+  all three configs; the measurement gap is unchanged, the model simply walks into it less often.
+- `gemini-flash-lite-latest` is a moving alias, so v2's end-to-end numbers are not reproducible
+  across months the way the retrieval numbers (pinned index, pinned `bge-m3`) are.
 - A log describing two simultaneous problems gets one category — the schema has no multi-label
   support; handled without crashing, reported as a known finding (spec SC-010), not hidden.
 

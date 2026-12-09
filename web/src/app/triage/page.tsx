@@ -182,7 +182,7 @@ export default function TriagePage() {
             <span>BasisMedic</span>
           </Link>
           <span className="text-xs font-bold border border-[var(--bm-line)] rounded-full px-3 py-1.5 opacity-80 whitespace-nowrap flex-none">
-            Gemma 4 (E4B-it)
+            Gemini Flash Lite
           </span>
           <button
             onClick={toggleTheme}

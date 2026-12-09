@@ -30,7 +30,8 @@ def test_search_runbook_rejects_short_query(fake_corpus):
 def test_search_runbook_returns_no_relevant_runbook_sentinel(fake_corpus):
     store = _store(fake_corpus)
     text, hits = search_runbook({"query": "the general system issue reported today"}, mode="bm25", store=store)
-    assert text == "NO_RELEVANT_RUNBOOK"
+    assert text.startswith("NO_RELEVANT_RUNBOOK")
+    assert "<log>" in text  # the retry hint, so one miss does not end the search
     assert hits == []
 
 

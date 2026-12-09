@@ -3,14 +3,10 @@
 - corpus_sha: `49b07d941e2b3e4b76a3fa0c7c94a434e6e5d5709952d25cb914acdf65252018`
 - git commit: `f06f1e5`
 - embed model: `bge-m3`
-- generated: 2026-11-07T19:13:16Z
+- chat model: `gemini-flash-lite-latest`
+- generated: 2026-12-09T15:07:11Z
 - splits: dev (10 cases, tuning only), test (30 cases, reporting only)
 - all case logs are synthetic
-- chat model at measurement time: `gemma-4-E4B-it` (course gateway). That endpoint now returns
-  `500 Connection error`, and the running system serves chat from `gemini-flash-lite-latest`
-  instead. Embeddings stayed on the original `bge-m3` gateway, so every retrieval number here
-  (E1, E2, E3, headline) still describes the system as it runs today; the E4 end-to-end numbers
-  are specific to `gemma-4-E4B-it` and have not yet been re-measured.
 
 
 ### E1 — Chunking strategy (pre-gate, mode=dense, k=3)
@@ -85,17 +81,17 @@ Varied variable: evidence-gathering strategy. `E-NoRAG` = no retrieval at all; `
 
 | config | category_accuracy | tcode_recall | unverified_claim_rate | valid_output_rate |
 |---|---|---|---|---|
-| E-NoRAG | 0.600 | 0.154 | 0.767 | 0.933 |
-| E-ClassicRAG | 0.700 | 0.442 | 0.767 | 1.000 |
-| agent | 0.567 | 0.365 | 0.467 | 0.967 |
+| E-NoRAG | 0.800 | 0.115 | 0.033 | 1.000 |
+| E-ClassicRAG | 0.733 | 0.462 | 0.033 | 1.000 |
+| agent | 0.767 | 0.442 | 0.033 | 1.000 |
 
-Full agent category_accuracy=0.567 vs E-NoRAG=0.600, E-ClassicRAG=0.700. Does **not** beat both baselines — stated plainly (FR-022).
+Full agent category_accuracy=0.767 vs E-NoRAG=0.800, E-ClassicRAG=0.733. Does **not** beat both baselines — stated plainly (FR-022).
 
 ### Verdict
 
 Hybrid retrieval (0.962 recall@3 pre-gate, test split) beats both named baselines (R-BM25=0.846, R-Dense-naive=0.942).
 
-`eval/results/failures.jsonl` records 31 failing test case(s) for the final headline configuration, each with expected-vs-retrieved detail and a failure type.
+`eval/results/failures.jsonl` records 25 failing test case(s) for the final headline configuration, each with expected-vs-retrieved detail and a failure type.
 
 ### Limitations
 

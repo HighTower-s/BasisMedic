@@ -387,6 +387,9 @@ def _render_header(section_store: Store) -> str:
         f"- corpus_sha: `{manifest.corpus_sha}`\n"
         f"- git commit: `{manifest.git_commit}`\n"
         f"- embed model: `{manifest.embed_model}`\n"
+        # E4 is meaningless without it, and a report that omits it gets mistaken for a
+        # current claim after the chat gateway changes under it.
+        f"- chat model: `{config.chat_model()}`\n"
         f"- generated: {now}\n"
         "- splits: dev (10 cases, tuning only), test (30 cases, reporting only)\n"
         "- all case logs are synthetic\n"
