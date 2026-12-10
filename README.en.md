@@ -36,15 +36,27 @@
 > 0.570 ต่ำกว่าเกณฑ์ 0.60 ขณะที่ log เต็มได้ 0.714 แก้ด้วยโค้ด 2 บรรทัด แล้ว category accuracy
 > แบบ end-to-end เพิ่มจาก 0.567 เป็น 0.767 — รายละเอียดอยู่ใน
 > [สิ่งที่เปลี่ยนระหว่าง v1 กับ v2](#สิ่งที่เปลี่ยนระหว่าง-v1-กับ-v2)
+> ตัว workflow เองรันบนเครื่องผู้พัฒนา ดูคลิปตัวอย่างด้านล่าง
 
 https://github.com/user-attachments/assets/91bcb398-a18b-4eb0-ad60-700fec455f99
 
-<br>
-<div align="center" margin="30px">
-  
-  **Web Demo:**  [BasisMedic Web App](https://basis-medic.vercel.app/)
+<p align="center"><b>Web Demo:</b> <a href="https://basis-medic.vercel.app/">BasisMedic Web App</a></p>
 
-</div>
+<br>
+
+<p align="center"><b>ตัวอย่างการทำงานของ automation</b><br>
+<sub>อีเมลแจ้งเหตุขัดข้องเข้ามา workflow วิเคราะห์แล้วตอบกลับด้วยรายงานที่ตรวจสอบแล้ว —<br>
+ส่วนอีเมลที่อยู่นอกขอบเขตจะถูกบันทึกไว้ให้คนรีวิว แทนที่จะตอบมั่ว</sub></p>
+
+https://github.com/user-attachments/assets/b576e54f-1be4-4edc-990c-c9a2073ff79a
+
+<p align="center">
+<sub>บีบไฟล์ให้พอดีกับลิมิตการอัปโหลดของ GitHub — <a href="https://youtu.be/BXJFIf49Iw4">ดูแบบความละเอียดเต็มได้ที่ YouTube</a></sub><br>
+<sub>workflow ของ n8n รันบนเครื่องผู้พัฒนา ไม่ได้ขึ้น host เพราะ automation host ที่เปิดตลอดเวลาเป็น
+ค่าใช้จ่ายรายเดือนที่โปรเจกต์นักศึกษาไม่คุ้มจะจ่าย<br>ส่วนที่มันเรียกใช้ทั้งหมด — triage API และหน้าเว็บ —
+deploy ขึ้นจริงและเปิดให้เข้าถึงได้</sub>
+</p>
+
 <br>
 
 ระบบ RAG + agent ที่วัดผลและประเมินแล้ว สำหรับคัดกรองเหตุขัดข้อง (triage) ของ SAP Basis วาง error log
