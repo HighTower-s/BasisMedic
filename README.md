@@ -35,25 +35,27 @@
 > of answering them. Running 11 real emails through it exposed a false-refusal bug: the agent's
 > self-written query scored dense 0.570 against the 0.60 relevance floor, while the full log scores
 > 0.714. Two lines fixed it, and end-to-end category accuracy went from 0.567 to 0.767 — the trace
-> is in [What changed between v1 and v2](#what-changed-between-v1-and-v2).
+> is in [What changed between v1 and v2](#what-changed-between-v1-and-v2). The workflow itself runs
+> locally; see the walkthrough below.
 
 https://github.com/user-attachments/assets/91bcb398-a18b-4eb0-ad60-700fec455f99
 
-<br>
-<div align="center" margin="30px">
-  
-  **Web Demo:**  [BasisMedic Web App](https://basis-medic.vercel.app/)
+<p align="center"><b>Web Demo:</b> <a href="https://basis-medic.vercel.app/">BasisMedic Web App</a></p>
 
-</div>
 <br>
 
-
-
+<p align="center"><b>Automation walkthrough</b><br>
+<sub>An incident email arrives, the workflow triages it and replies with a verified report —<br>
+and an out-of-scope email is logged for a human instead of being answered.</sub></p>
 
 https://github.com/user-attachments/assets/b576e54f-1be4-4edc-990c-c9a2073ff79a
 
-
-More quality with the same video: https://youtu.be/BXJFIf49Iw4
+<p align="center">
+<sub>Compressed to fit GitHub's upload limit — <a href="https://youtu.be/BXJFIf49Iw4">watch it in full quality on YouTube</a>.</sub><br>
+<sub>The n8n workflow runs locally rather than on a hosted instance: an always-on automation host is a
+recurring cost this student project does not justify.<br>Everything it calls — the triage API and the
+web UI — is deployed and public.</sub>
+</p>
 
 <br>
 
