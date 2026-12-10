@@ -47,6 +47,16 @@ https://github.com/user-attachments/assets/91bcb398-a18b-4eb0-ad60-700fec455f99
 </div>
 <br>
 
+
+
+
+https://github.com/user-attachments/assets/b576e54f-1be4-4edc-990c-c9a2073ff79a
+
+
+More quality with the same video: https://youtu.be/BXJFIf49Iw4
+
+<br>
+
 A measured, evaluated RAG + agent system that triages SAP Basis incidents. Paste an error log and
 get back a validated structured result — incident category, transaction codes to open in order,
 step-by-step checks, and citations — or an explicit "nothing relevant" refusal. Every citation and
